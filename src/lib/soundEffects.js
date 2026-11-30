@@ -17,7 +17,7 @@ let masterGain = null;
 let compressor = null;
 let ambientGain = null;
 let ambientNodes = null;
-let isAudioActive = false;
+let isAudioActive = true;
 const listeners = new Set();
 
 function notify() {
@@ -55,7 +55,42 @@ function getAudioContext() {
   compressor.connect(masterGain);
   masterGain.connect(ctx.destination);
 
+  if (isAudioActive) {
+    startAmbient(ctx);
+    ambientGain.gain.setValueAtTime(0.5, ctx.currentTime);
+  }
+
   return ctx;
+}
+
+// Automatically unlock and resume audio on first user gesture (satisfies browser autoplay policies)
+function unlockAudioOnInteraction() {
+  const c = getAudioContext();
+  if (!c) return;
+  if (c.state === 'suspended') {
+    c.resume().then(() => {
+      if (isAudioActive && ambientGain) {
+        ambientGain.gain.setTargetAtTime(0.5, c.currentTime, 0.4);
+      }
+    });
+  } else if (isAudioActive && ambientGain) {
+    ambientGain.gain.setTargetAtTime(0.5, c.currentTime, 0.4);
+  }
+}
+
+if (typeof window !== 'undefined') {
+  ['pointerdown', 'keydown', 'touchstart', 'click', 'scroll'].forEach((event) => {
+    window.addEventListener(event, unlockAudioOnInteraction, { once: false, passive: true });
+  });
+
+  // Attempt initial context creation & resume if allowed by environment
+  window.addEventListener('DOMContentLoaded', () => {
+    try {
+      unlockAudioOnInteraction();
+    } catch {
+      /* blocked until gesture */
+    }
+  });
 }
 
 /**
