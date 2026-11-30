@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import useTypedLines from '../lib/useTypedLines.js';
+import { playCrtBoot, playGlitch } from '../lib/soundEffects.js';
 
 /* The transmission, verbatim. */
 const TRANSMISSION = [
@@ -19,7 +20,15 @@ const TRANSMISSION = [
 
 export default function CrtMonitor({ power, phase, typing, pathname, onTypingDone, reduced }) {
   const contentRef = useRef(null);
+  const prevPowerRef = useRef(false);
   const { items, done } = useTypedLines(TRANSMISSION, { enabled: typing, reduced });
+
+  useEffect(() => {
+    if (power && !prevPowerRef.current) {
+      playCrtBoot();
+    }
+    prevPowerRef.current = power;
+  }, [power]);
 
   useEffect(() => {
     if (done) onTypingDone?.();
@@ -39,7 +48,7 @@ export default function CrtMonitor({ power, phase, typing, pathname, onTypingDon
         <div className="crt__glow" aria-hidden="true" />
 
         <div className="crt__case">
-          <div className="crt__screen">
+          <div className="crt__screen" onClick={playGlitch} title="Touch screen">
             <div className="crt__glass">
               <div className="crt__content" ref={contentRef}>
                 {!recovered && (

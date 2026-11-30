@@ -6,6 +6,7 @@ import FinalEntry from '../components/FinalEntry.jsx';
 import PhotoScene from '../components/PhotoScene.jsx';
 import SoundToggle from '../components/SoundToggle.jsx';
 import useReducedMotion from '../lib/useReducedMotion.js';
+import { playPolaroidFlip, playGlitch, playUiClick } from '../lib/soundEffects.js';
 
 /* How long the archive waits before revealing itself if nobody touches the photo. */
 const AUTOMATIC_FINAL_DELAY = 15000;
@@ -96,6 +97,7 @@ export default function NotFound({ pathname }) {
   }, [finalShown, flipped, reduced]);
 
   const replay = useCallback(() => {
+    playGlitch();
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
     setRun((value) => value + 1);
     setPhase('dark');
@@ -105,7 +107,13 @@ export default function NotFound({ pathname }) {
     setFinalShown(false);
   }, [reduced]);
 
-  const toggleFlip = useCallback(() => setFlipped((value) => !value), []);
+  const toggleFlip = useCallback(() => {
+    setFlipped((value) => {
+      const next = !value;
+      playPolaroidFlip(next);
+      return next;
+    });
+  }, []);
 
   const announcement = finalShown
     ? 'Final archive entry. Everyone who entered this room left something behind. You found the last file. Now leave before it remembers you. You are the last file.'
@@ -149,7 +157,7 @@ export default function NotFound({ pathname }) {
               <code title={pathname}>{pathname}</code>
             </div>
             <div className="intro__actions">
-              <a className="btn btn--ghost" href="/">
+              <a className="btn btn--ghost" href="/" onClick={playUiClick}>
                 <span aria-hidden="true">←</span> Return home
               </a>
             </div>
