@@ -1,368 +1,317 @@
-<div align="center">
+# The Last File
 
-# THE LAST FILE
+An interactive, abandoned-room `404` experience that transforms a conventional Page Not Found screen into a self-contained narrative sequence while preserving genuine HTTP `404` status semantics.
 
-**A cinematic abandoned-room `404` experience.**
-
-> *"Eleven years ago this site was taken offline and every page was deleted. One room stayed powered on, with one file still open."*
-
-Instead of a dead-end error screen, any missing URL opens a sealed room: a dusty CRT terminal boots up, recovers a single file (`/404.jpg`), reveals a Polaroid on the desk, and delivers a final archive entry — all while preserving genuine HTTP `404` status semantics.
-
-[![React](https://img.shields.io/badge/React-18.3.1-9dff7a?style=flat-square&labelColor=100d0b)](./package.json)
-[![Vite](https://img.shields.io/badge/Vite-6.0.7-9dff7a?style=flat-square&labelColor=100d0b)](./vite.config.js)
-[![Node.js](https://img.shields.io/badge/Server-Node.js_HTTP-9dff7a?style=flat-square&labelColor=100d0b)](./server.js)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-thelastfile404.vercel.app-9dff7a?style=flat-square&labelColor=100d0b)](https://thelastfile404.vercel.app/)
+[![React](https://img.shields.io/badge/React-18.3.1-e8ddc9?style=flat-square&labelColor=100d0b)](./package.json)
+[![Vite](https://img.shields.io/badge/Vite-6.0.7-e8ddc9?style=flat-square&labelColor=100d0b)](./vite.config.js)
+[![Node.js](https://img.shields.io/badge/Server-Node.js_HTTP-e8ddc9?style=flat-square&labelColor=100d0b)](./server.js)
 [![Sharp](https://img.shields.io/badge/Assets-Sharp_%2B_SVG-e8ddc9?style=flat-square&labelColor=100d0b)](./scripts/generate-assets.mjs)
 [![HTTP 404](https://img.shields.io/badge/404_Semantics-Genuine_HTTP_404-ff5c61?style=flat-square&labelColor=100d0b)](./server.js)
 
-[Live Demo](https://thelastfile404.vercel.app/) · [Architecture](#technical-architecture) · [404 Routing](#how-the-custom-404-routing-works) · [Local Setup](#installation-and-local-development)
+- **Live Demo:** <https://thelastfile404.vercel.app/>
+- **Repository:** <https://github.com/Itsme2050/The-Last-File>
 
-</div>
+### What Makes This Project Different
+
+Most single-page applications handle unknown URLs with a client-side catch-all route that returns HTTP `200 OK` ("soft 404"). **The Last File** separates HTTP status ownership from UI rendering:
+
+- Local development and preview run through a custom Node.js HTTP server (`server.js`) that serves `/` and `/index.html` with `200`, serves static files from `dist/` or Vite middleware, and answers any unknown application route with HTTP `404`.
+- Production builds (`npm run build`) duplicate `dist/index.html` to `dist/404.html` so Vercel's static edge serves the exact same React experience with HTTP `404` on missing paths.
+- Visual plates (`abandoned_room.webp`, `crt_screen.webp`, `missing_room_polaroid.webp`, `photograph_back.webp`, `og_cover.webp`) are procedurally generated from deterministic SVGs and rasterized via Sharp, while all sound effects and ambient room tone are synthesized in real time using the Web Audio API.
 
 ---
 
 ## Table of Contents
 
-1. [Live Demo](#live-demo)
-2. [Concept and Inspiration](#concept-and-inspiration)
-3. [Core Experience and Features](#core-experience-and-features)
-4. [Technical Architecture](#technical-architecture)
-5. [How the Custom 404 Routing Works](#how-the-custom-404-routing-works)
-6. [Technology Stack](#technology-stack)
-7. [Folder Structure](#folder-structure)
-8. [Asset Generation Workflow](#asset-generation-workflow)
-9. [Installation and Local Development](#installation-and-local-development)
-10. [Production Build and Preview](#production-build-and-preview)
-11. [Vercel Deployment Configuration](#vercel-deployment-configuration)
-12. [Browser Compatibility and Performance Considerations](#browser-compatibility-and-performance-considerations)
-13. [Known Limitations](#known-limitations)
-14. [Future Improvements](#future-improvements)
-15. [Credits and License](#credits-and-license)
+1. [Visual Showcase](#visual-showcase)
+2. [Core Features](#core-features)
+3. [Technical Architecture](#technical-architecture)
+4. [Custom HTTP Behaviour](#custom-http-behaviour)
+5. [Project Structure](#project-structure)
+6. [Setup and Deployment](#setup-and-deployment)
+7. [Engineering Quality](#engineering-quality)
+8. [Limitations and Future Roadmap](#limitations-and-future-roadmap)
+9. [Credits and Licensing](#credits-and-licensing)
 
 ---
 
-## Live Demo
+## Visual Showcase
 
-- **Production URL:** <https://thelastfile404.vercel.app/>
-- **Repository:** <https://github.com/Itsme2050/The-Last-File>
+> **Note:** Screenshot assets are not yet committed to the repository. Capture the views listed below and store them under `docs/screenshots/` to populate this gallery.
 
-Navigate to `/` for the sealed archive entrance, or visit any missing path (such as `/404` or `/forgotten/room/13`) to enter the abandoned room.
-
----
-
-## Concept and Inspiration
-
-Most web applications treat a `404 Not Found` as an afterthought or a generic template. **The Last File** reframes a missing route as an unrecovered location inside an archive that was sealed eleven years ago.
-
-- **Entry (`/`):** Presents the archive landing page (`Home.jsx`) over the abandoned room backdrop (`abandoned_room.webp`), inviting visitors to step inside (`/404` or `/forgotten/room/13`).
-- **The Missing Route (`NotFound.jsx`):** Reads `window.location.pathname` directly, displays it as an `ARCHIVED LOCATION` inside an old CRT terminal, and walks the visitor through a timed, interactive recovery sequence without requiring any backend API or database.
+| Scene | What to Capture | Target File Path |
+| :--- | :--- | :--- |
+| **Main Cinematic Landing Experience** | `/` (`Home.jsx`) showing the abandoned room backdrop, typography, and entry actions | `docs/screenshots/01-landing-home.png` |
+| **Abandoned Room Environment** | `/forgotten/room/13` during `boot` / `typing` showing the CRT monitor, sticky note, dust motes, and `ARCHIVED LOCATION` | `docs/screenshots/02-abandoned-room.png` |
+| **Interactive Elements** | Polaroid front (`missing_room_polaroid.webp`) and flipped back (`photograph_back.webp`) with handwritten note | `docs/screenshots/03-interactive-polaroid.png` |
+| **Responsive Mobile Experience** | Mobile viewport (`<= 640px` / `<= 1023px`) showing stacked layout, `EscapeLink`, and `SoundToggle` | `docs/screenshots/04-mobile-responsive.png` |
+| **Custom 404 Experience** | `FinalEntry` reveal (*"You are the last file."*) alongside browser DevTools Network tab confirming HTTP `404` | `docs/screenshots/05-custom-404-network.png` |
 
 ---
 
-## Core Experience and Features
+## Core Features
 
-### 1. Timed Four-Phase Room Sequence (`NotFound.jsx`)
-- **Phase Progression (`dark` → `boot` → `typing` → `recovered`):**
-  - `dark` (0–650 ms): The room rests in darkness before power engages.
-  - `boot` (650 ms): The CRT monitor powers on (`SYSTEM BOOT — UNKNOWN TERMINAL`) and displays the requested `pathname` as `UNRECOVERED`.
-  - `typing` (3000 ms): `useTypedLines` streams the transmission line by line (`Searching archived files...` → `One file recovered.` → `"I thought nobody would find this place again."`).
-  - `recovered`: The terminal switches to `FILE RECOVERED` (`404.jpg`) and smoothly scrolls down to the Polaroid on the desk.
+### 1. Archive Entrance (`src/pages/Home.jsx`)
+- Renders over `abandoned_room.webp` with a radial vignette veil and subtle CSS drift (`homeDrift`).
+- Provides two direct entry paths into the `404` experience: `/404` (*"Enter the room"*) and `/forgotten/room/13` (*"Open a page that never existed"*).
 
-### 2. Interactive CRT & Polaroid Scene (`CrtMonitor.jsx`, `PhotoScene.jsx`)
-- **Tactile CRT Monitor:** Clicking the CRT glass triggers an electromagnetic glitch sound (`playGlitch`). Includes a sticky note (`You were here.`), scanline/reflection layers, and screen-reader-accessible summary text.
-- **Flippable Polaroid:** Displays `missing_room_polaroid.webp` on the front (`This place... again?`) and flips to `photograph_back.webp` on click, revealing handwritten lines (`DON'T LOOK FOR ME. FIND YOUR WAY HOME. Some places are better left forgotten.`).
-- **Automatic Progression:** Even if a visitor never clicks the Polaroid, `NotFound.jsx` reveals `FinalEntry` after `AUTOMATIC_FINAL_DELAY` (`15000` ms) so the story always completes.
+### 2. Four-Phase Timed Narrative (`src/pages/NotFound.jsx`)
+- Reads `window.location.pathname` directly from `App.jsx` and sets `document.title` to `404 — The Last File · ${pathname}`.
+- Progresses automatically through four states:
+  1. `dark` (0–650 ms): Darkened room before CRT power-on.
+  2. `boot` (650 ms): CRT powers on (`data-power="on"`), triggers `playCrtBoot()`, and prints `SYSTEM BOOT — UNKNOWN TERMINAL` with the requested `pathname` marked `UNRECOVERED`.
+  3. `typing` (3000 ms): `useTypedLines` streams 7 transmission steps character by character, ending on `"I thought nobody would find this place again."`
+  4. `recovered`: Switches the CRT to `FILE RECOVERED` (`404.jpg`), reveals `PhotoScene`, and smoothly scrolls the Polaroid into view.
+- **Guaranteed Completion:** If the visitor does not click the Polaroid, `NotFound.jsx` automatically reveals `FinalEntry` after `AUTOMATIC_FINAL_DELAY` (`15000` ms; `6000` ms under reduced motion).
 
-### 3. Final Archive Entry & Non-Trapping Escape (`FinalEntry.jsx`, `EscapeLink.jsx`)
-- **Final Reveal:** Displays the closing message (*"You are the last file."*) along with the requested `pathname`, `404 NOT FOUND` metadata, a **RETURN HOME** link (`/`), and a **[ REPLAY THE MEMORY ]** reset button.
-- **Persistent Escape:** `EscapeLink` (`← HOME`) stays accessible so visitors can leave the room at any point.
+### 3. Interactive CRT & Flippable Polaroid (`CrtMonitor.jsx`, `PhotoScene.jsx`)
+- Clicking `.crt__screen` triggers `playGlitch()` for tactile electromagnetic static feedback.
+- Clicking the Polaroid button toggles `flipped`, plays `playPolaroidFlip(next)`, updates `aria-expanded` and `aria-hidden` on front/back faces, and reveals the handwritten note (`DON'T LOOK FOR ME. FIND YOUR WAY HOME. Some places are better left forgotten.`).
 
-### 4. Real-Time Web Audio Synthesizer (`soundEffects.js`, `SoundToggle.jsx`)
-- **Zero External Audio Files:** Synthesizes all audio in-browser via the Web Audio API through a `DynamicsCompressorNode`:
-  - Continuous ambient room drone (detuned `54.5 Hz` & `55.8 Hz` sine hum + filtered air noise).
-  - CRT power-on degauss thump & coil whine (`playCrtBoot`).
-  - Per-character teletype clicks (`playKeyClick`) and anomaly alert chime (`playAlertChime`).
-  - Polaroid shutter/flip snap (`playPolaroidFlip`), glitch bursts (`playGlitch`), and UI clicks (`playUiClick`).
-- **Gesture-Safe Unlocking & Mute Control:** Audio is enabled by default (`isAudioActive = true`) and unlocks on the first user gesture (`pointerdown`, `keydown`, `touchstart`, `click`, `scroll`) to satisfy browser autoplay rules. `SoundToggle` lets visitors mute or unmute at any time.
+### 4. Final Archive Entry & Non-Trapping Escape (`FinalEntry.jsx`, `EscapeLink.jsx`)
+- `FinalEntry` displays the closing message (*"You are the last file."*), requested `pathname`, `RESPONSE 404 NOT FOUND`, a **RETURN HOME** link (`/`), and a **[ REPLAY THE MEMORY ]** button that resets state (`run + 1`, `phase = 'dark'`) and scrolls back to top.
+- `EscapeLink` (`← HOME`) remains fixed in the top-right corner throughout the experience.
 
-### 5. Atmosphere & Accessibility (`Dust.jsx`, `Film.jsx`, `useReducedMotion.js`)
-- **Deterministic Dust & Film Grain:** `Dust.jsx` renders 34 seeded floating dust motes; `Film.jsx` adds a subtle film overlay.
-- **Reduced Motion Support:** `useReducedMotion` listens to `(prefers-reduced-motion: reduce)`. When enabled, `NotFound.jsx` and `useTypedLines.js` skip waiting timers, render typed lines immediately, and disable smooth scrolling.
-- **Live Screen-Reader Announcements:** A `.visually-hidden` `role="status"` `aria-live="polite"` region announces key story beats as they occur.
+### 5. Real-Time Web Audio Synthesizer (`src/lib/soundEffects.js`, `SoundToggle.jsx`)
+- Synthesizes all audio via the Web Audio API routed through a `DynamicsCompressorNode`:
+  - Continuous room tone: two detuned sub-bass sine oscillators (`54.5 Hz`, `55.8 Hz`) and bandpass/lowpass filtered brown-like noise.
+  - Event SFX: `playCrtBoot`, `playKeyClick`, `playAlertChime`, `playPolaroidFlip`, `playGlitch`, and `playUiClick`.
+- Audio state starts active (`isAudioActive = true`) and unlocks on the first user interaction (`pointerdown`, `keydown`, `touchstart`, `click`, `scroll`) to comply with browser autoplay policies. `SoundToggle` provides a persistent mute/unmute control.
+
+### 6. Deterministic Atmosphere (`Dust.jsx`, `Film.jsx`)
+- `Dust.jsx` computes 34 particle positions, sizes, and drift durations using a deterministic trigonometric hash so the room looks consistent across visits.
+- `Film.jsx` overlays a subtle SVG `feTurbulence` grain and radial vignette.
 
 ---
 
 ## Technical Architecture
 
-**The Last File** is a client-rendered **React 18** application bundled by **Vite 6**, paired with a custom **Node.js** HTTP server (`server.js`) and a build-time **Sharp** procedural asset generator (`scripts/generate-assets.mjs`).
+### 1. Application Architecture
 
 ```mermaid
 flowchart TD
-    Browser["Visitor Browser"] -->|"GET / or /index.html"| Server["server.js (Node.js HTTP)"]
-    Browser -->|"GET /unknown/path"| Server
-    Browser -->|"GET /assets/*.webp or /assets/fonts/*"| Server
-
-    Server -->|"200 OK (index.html)"| App["src/App.jsx"]
-    Server -->|"404 Not Found (index.html)"| App
-    Server -->|"200 OK Static File"| Static["public/ or dist/"]
-
+    Entry["index.html -> src/main.jsx"] --> App["src/App.jsx (Pathname Switch)"]
     App -->|"pathname === '/' or '/index.html'"| Home["src/pages/Home.jsx"]
     App -->|"Any other pathname"| NotFound["src/pages/NotFound.jsx"]
+    App --> Film["src/components/Film.jsx"]
 
+    NotFound --> Escape["EscapeLink.jsx"]
+    NotFound --> Sound["SoundToggle.jsx + soundEffects.js"]
+    NotFound --> Dust["Dust.jsx"]
     NotFound --> CRT["CrtMonitor.jsx + useTypedLines.js"]
     NotFound --> Photo["PhotoScene.jsx"]
     NotFound --> Final["FinalEntry.jsx"]
-    NotFound --> Audio["soundEffects.js + SoundToggle.jsx"]
-    NotFound --> Atmos["Dust.jsx + Film.jsx + EscapeLink.jsx"]
+    NotFound --> Reduced["useReducedMotion.js"]
 ```
 
-### Role of Core Technologies in the Actual Implementation
-- **React (`18.3.1`):** Drives the UI state machine (`phase`, `typing`, `flipped`, `finalShown`, `run`), DOM refs for timed `scrollIntoView` transitions, and custom hooks (`useTypedLines`, `useReducedMotion`).
-- **Vite (`6.0.7`):** Compiles JSX/ES modules and bundles CSS/JS into `dist/` (`target: 'es2020'`, `assetsInlineLimit: 2048`), and runs in `middlewareMode: true` (`appType: 'custom'`) inside `server.js` during development.
-- **Node.js (`server.js`):** Owns HTTP request routing in both development and production preview so missing application paths return a genuine `404` status code rather than Vite's default `200` SPA fallback.
-- **Sharp (`0.35.6`):** Used exclusively at asset-generation time in `scripts/generate-assets.mjs` to rasterize layered procedural SVGs into compressed `.webp` textures in `public/assets/`.
+### 2. User Interaction Flow
 
----
+```mermaid
+stateDiagram-v2
+    [*] --> Home: "GET / (HTTP 200)"
+    Home --> Dark: "Click /404 or /forgotten/room/13 (HTTP 404)"
+    [*] --> Dark: "Direct visit to any missing path (HTTP 404)"
 
-## How the Custom 404 Routing Works
+    Dark --> Boot: "650 ms timer (immediate if reduced motion)"
+    Boot --> Typing: "3000 ms timer -> useTypedLines()"
+    Typing --> Recovered: "onTypingDone() + 1800 ms"
 
-Vite's default `appType: 'spa'` fallback serves `index.html` with HTTP `200 OK` for every unknown route ("soft 404"). To ensure missing URLs return a **genuine HTTP `404`** while still rendering the React experience, routing is split cleanly between `server.js` (HTTP status) and `App.jsx` (view selection).
+    Recovered --> Flipped: "User clicks Polaroid"
+    Recovered --> FinalShown: "15000 ms automatic fallback"
+    Flipped --> FinalShown: "1200 ms timer"
+
+    FinalShown --> Dark: "Click [ REPLAY THE MEMORY ]"
+    FinalShown --> Home: "Click RETURN HOME -> /"
+```
+
+### 3. HTTP Request & 404 Response Flow
 
 ```mermaid
 sequenceDiagram
-    participant C as Client
-    participant S as server.js (Node.js HTTP)
+    participant B as Browser
+    participant S as server.js (Local Node HTTP)
     participant V as Vite Middleware / dist/
-    participant R as React (App.jsx)
 
-    C->>S: GET /
-    S->>V: Transform / Read index.html
-    S-->>C: 200 OK (index.html, cache-control: no-store)
-    C->>R: Mounts Home.jsx
+    B->>S: GET / or /index.html
+    S->>V: Transform or read index.html
+    S-->>B: 200 OK (text/html, cache-control: no-store)
 
-    C->>S: GET /index.html
-    S->>V: Transform / Read index.html
-    S-->>C: 200 OK (index.html, cache-control: no-store)
-    C->>R: Mounts Home.jsx
+    B->>S: GET /assets/abandoned_room.webp
+    S->>V: Vite middleware (dev) or serveStatic(dist/)
+    S-->>B: 200 OK (image/webp)
 
-    C->>S: GET /forgotten/room/13
-    Note over S: path.extname === '' (app route, not in HOME_PATHS)
-    S->>V: Transform / Read index.html
-    S-->>C: 404 Not Found (index.html, x-robots-tag: noindex)
-    C->>R: Mounts NotFound.jsx with pathname
-
-    C->>S: GET /assets/missing.webp
+    B->>S: GET /assets/missing.webp
     Note over S: path.extname !== '' (looksLikeFile)
-    S->>V: serveStatic() -> not found
-    S-->>C: 404 Not Found (text/plain: "Not found")
+    S-->>B: 404 Not Found (text/plain: "Not found")
+
+    B->>S: GET /forgotten/room/13
+    Note over S: No extension, not in HOME_PATHS
+    S->>V: Transform or read index.html
+    S-->>B: 404 Not Found (text/html, x-robots-tag: noindex)
 ```
 
-### Routing Behavior (`server.js` & `vercel.json`)
+### 4. Asset Generation Workflow
 
-| Request Path | `server.js` Behaviour | HTTP Status | Response Body |
-| :--- | :--- | :--- | :--- |
-| `/` | Matches `HOME_PATHS` | `200` | `index.html` (`text/html; charset=utf-8`) |
-| `/index.html` | Matches `HOME_PATHS` | `200` | `index.html` (`text/html; charset=utf-8`) |
-| `/assets/*`, `/favicon.svg` (existing) | Served by Vite middleware (dev) or `serveStatic` from `dist/` (prod) | `200` | Static asset with mapped MIME type |
-| `/forgotten/room/13`, `/404`, any unknown app path | `looksLikeFile` is `false` and not in `HOME_PATHS` → `sendHtml(res, req, 404, pathname)` | `404` | `index.html` (`text/html`, `cache-control: no-store`, `x-robots-tag: noindex`) |
-| `/missing-file.webp` (missing static file) | `looksLikeFile` is `true` (`path.extname(pathname) !== ''`) and file not found | `404` | Plain text `Not found` (`text/plain; charset=utf-8`) |
-
-In `src/App.jsx`, there is intentionally **no client-side router**:
-```jsx
-const pathname = typeof window !== 'undefined' ? window.location.pathname : '/';
-const isHome = pathname === '/' || pathname === '/index.html';
-return (
-  <>
-    {isHome ? <Home /> : <NotFound pathname={pathname} />}
-    <Film />
-  </>
-);
+```mermaid
+flowchart LR
+    Script["scripts/generate-assets.mjs"] -->|"rng(seed) + SVG builders"| SVGs["4 Layered SVGs"]
+    SVGs -->|"sharp(..., { density: 144 }).webp()"| WebP["public/assets/*.webp"]
+    WebP -->|"abandoned_room.webp crop + gradient"| OG["public/assets/og_cover.webp (1200x630)"]
+    SVGs -->|"writeFile()"| Archive["scripts/svg/*.svg"]
 ```
+
+### Role of Each Core Technology
+
+| Technology | Actual Usage in This Repository |
+| :--- | :--- |
+| **React (`18.3.1`)** | Manages the `NotFound` state machine (`phase`, `typing`, `typingDone`, `flipped`, `finalShown`, `run`), scroll refs, and custom hooks (`useTypedLines`, `useReducedMotion`). |
+| **Vite (`6.0.7`)** | Compiles JSX/CSS into `dist/` (`target: 'es2020'`, `assetsInlineLimit: 2048`) and runs in `middlewareMode: true` (`appType: 'custom'`) inside `server.js` during `npm run dev`. |
+| **Node.js (`server.js`)** | Owns HTTP routing in both dev and `--production` preview so missing app paths return HTTP `404` instead of Vite's default `200` SPA fallback. |
+| **Sharp (`0.35.6`)** | Used in `scripts/generate-assets.mjs` (devDependency) to rasterize procedural SVGs into `.webp` files and generate `og_cover.webp`. Not used at runtime. |
 
 ---
 
-## Technology Stack
+## Custom HTTP Behaviour
 
-| Category | Technology | Version / Details | Role |
-| :--- | :--- | :--- | :--- |
-| **UI Framework** | React & ReactDOM | `^18.3.1` | Component rendering, state machine, lifecycle effects |
-| **Build Tool** | Vite & `@vitejs/plugin-react` | `^6.0.7` / `^4.3.4` | Dev HMR middleware, ES2020 production bundle (`dist/`) |
-| **HTTP Server** | Node.js (`node:http`, `node:fs`, `node:path`) | ESM (`"type": "module"`) | Custom routing, MIME types, genuine `404` status codes |
-| **Asset Pipeline** | Sharp | `^0.35.6` | SVG-to-WebP rasterization and `og_cover.webp` crop |
-| **Audio** | Web Audio API | Native browser API | Procedural ambient room tone, CRT boot, typing, glitch, and shutter SFX |
-| **Typography** | Self-hosted WOFF2 fonts | `Playfair Display`, `IBM Plex Mono`, `Caveat` | Preloaded in `index.html` from `public/assets/fonts/` |
-| **Deployment** | Vercel | `vercel.json` (`framework: vite`) | Static hosting with `dist/404.html` fallback |
+### Local Node.js Server (`server.js`) vs. Vercel Production
 
-*This project uses **no** backend APIs, databases, authentication, or AI runtime integrations.*
+`server.js` is **only** used for local development (`npm run dev`) and local production preview (`npm run preview`). On Vercel (`https://thelastfile404.vercel.app/`), `server.js` does **not** run; Vercel's static CDN serves the `dist/` output produced by `npm run build`.
+
+| Request Type | Local `server.js` (`dev` & `--production`) | Live Vercel (`thelastfile404.vercel.app`) |
+| :--- | :--- | :--- |
+| **Homepage (`/`)** | `200 OK` (`index.html`) | `200 OK` (`dist/index.html`) |
+| **`/index.html`** | `200 OK` (`index.html`) | `200 OK` (`dist/index.html`) |
+| **Valid Static Asset (`/assets/abandoned_room.webp`)** | `200 OK` (`image/webp`; immutable cache in `--production`) | `200 OK` (`image/webp`) |
+| **Unknown App Route (`/404`, `/forgotten/room/13`)** | `404 Not Found` (`index.html`, `cache-control: no-store`, `x-robots-tag: noindex`) | `404 Not Found` (`dist/404.html` copied from `dist/index.html` at build time) |
+| **Missing Static File (`/assets/missing.webp`)** | `404 Not Found` (`text/plain`: `Not found`) | `404 Not Found` |
 
 ---
 
-## Folder Structure
+## Project Structure
 
 ```text
 .
-├── index.html                          # HTML shell, OG metadata, font preloads
-├── package.json                        # Scripts (dev, build, preview, serve, assets) & deps
-├── server.js                           # Custom Node.js HTTP server (dev middleware & prod dist/)
-├── vercel.json                         # Vercel framework preset ("vite")
-├── vite.config.js                      # Vite config (es2020 target, dist/ outDir)
+├── index.html                          # Document shell, OG tags, font preloads
+├── package.json                        # Scripts (dev, build, preview, serve, assets)
+├── server.js                           # Custom Node.js HTTP server with 404 routing
+├── vercel.json                         # Vercel Vite framework configuration
+├── vite.config.js                      # Vite build target (es2020) and output settings
 ├── public/
-│   ├── favicon.svg                     # Site icon
+│   ├── favicon.svg                     # SVG icon
 │   └── assets/
-│       ├── abandoned_room.webp         # 1920x1080 room plate
+│       ├── abandoned_room.webp         # 1920x1080 room backdrop
 │       ├── crt_screen.webp             # 1400x1040 CRT glass texture
-│       ├── missing_room_polaroid.webp  # 1000x1000 Polaroid front image
-│       ├── og_cover.webp               # 1200x630 Open Graph cover
-│       ├── photograph_back.webp        # 880x1080 aged Polaroid back paper
-│       └── fonts/                      # Self-hosted Playfair Display, IBM Plex Mono, Caveat (.woff2)
+│       ├── missing_room_polaroid.webp  # 1000x1000 Polaroid front plate
+│       ├── og_cover.webp               # 1200x630 Open Graph preview image
+│       ├── photograph_back.webp        # 880x1080 Polaroid back paper
+│       └── fonts/                      # Self-hosted Playfair Display, IBM Plex Mono, Caveat
 ├── scripts/
 │   ├── generate-assets.mjs             # Procedural SVG + Sharp WebP generator
-│   └── svg/                            # Generated raw SVG sources for transparency/regeneration
+│   └── svg/                            # Raw SVG sources saved alongside WebP outputs
 └── src/
-    ├── App.jsx                         # Pathname-based Home vs NotFound switch (no router)
-    ├── main.jsx                        # React 18 root mount + global CSS imports
+    ├── App.jsx                         # Pathname switch between Home and NotFound
+    ├── main.jsx                        # React 18 root mount and CSS imports
     ├── components/
-    │   ├── CrtMonitor.jsx              # CRT terminal boot, transmission log, and recovery view
+    │   ├── CrtMonitor.jsx              # Terminal boot, transmission log, FILE RECOVERED view
     │   ├── Dust.jsx                    # 34 deterministic floating dust motes
-    │   ├── EscapeLink.jsx              # Persistent "← HOME" link
-    │   ├── Film.jsx                    # Atmospheric film overlay
-    │   ├── FinalEntry.jsx              # Closing archive entry, twist, and replay action
-    │   ├── PhotoScene.jsx              # Flippable Polaroid photograph and handwritten back
-    │   └── SoundToggle.jsx             # Audio mute/unmute button with equalizer state
+    │   ├── EscapeLink.jsx              # Persistent top-right "← HOME" link
+    │   ├── Film.jsx                    # Fixed film grain and vignette overlay
+    │   ├── FinalEntry.jsx              # Closing narrative panel and replay trigger
+    │   ├── PhotoScene.jsx              # Flippable Polaroid photograph and note
+    │   └── SoundToggle.jsx             # Fixed bottom-right audio mute/unmute toggle
     ├── lib/
-    │   ├── soundEffects.js             # Real-time Web Audio synthesizer & gesture unlock
-    │   ├── useAmbientAudio.js          # Standalone opt-in ambient audio hook
-    │   ├── useReducedMotion.js         # prefers-reduced-motion media query hook
-    │   └── useTypedLines.js            # Async character-by-character typewriter hook
+    │   ├── soundEffects.js             # Web Audio synthesizer and gesture unlock
+    │   ├── useAmbientAudio.js          # Standalone opt-in ambient audio hook (unused)
+    │   ├── useReducedMotion.js         # prefers-reduced-motion listener hook
+    │   └── useTypedLines.js            # Cancellable async typewriter hook
     ├── pages/
-    │   ├── Home.jsx                    # Archive entrance page (/)
-    │   └── NotFound.jsx                # 404 abandoned-room orchestrator
+    │   ├── Home.jsx                    # Landing page (/)
+    │   └── NotFound.jsx                # 404 experience orchestrator
     └── styles/
-        ├── global.css                  # @font-face declarations, CSS variables, base styles
-        ├── home.css                    # Home page layout and vignette
-        └── experience.css              # Room, CRT monitor, Polaroid, and FinalEntry styles
+        ├── global.css                  # @font-face rules, CSS custom properties, base UI
+        ├── home.css                    # Landing page layout and responsive rules
+        └── experience.css              # Room, CRT, Polaroid, and FinalEntry styles
 ```
 
 ---
 
-## Asset Generation Workflow
-
-All visual plates in `public/assets/` are generated deterministically by `scripts/generate-assets.mjs` without external stock imagery or runtime image APIs:
-
-1. **Deterministic PRNG (`rng(seed)`):** Uses seeded linear congruential generators so re-running the script produces identical textures.
-2. **Layered SVG Painting:** Builds four procedural SVG scenes (`abandonedRoom`, `missingRoom`, `photographBack`, `crtScreen`) with linear/radial gradients, `<feTurbulence>` film grain, dust motes, scratches, bookshelves, blinds, and paper stains.
-3. **Sharp Rasterization:** Renders each SVG (`density: 144`) to `.webp` (`quality: 86`, `effort: 6`) in `public/assets/`, crops `abandoned_room.webp` to `1200x630` with a gradient composite for `og_cover.webp`, and writes the raw `.svg` sources to `scripts/svg/`.
-
-To regenerate assets manually:
-
-```bash
-npm run assets
-```
-
----
-
-## Installation and Local Development
+## Setup and Deployment
 
 ### Prerequisites
 
-- **Node.js** (18+ recommended; uses ESM and `node:http` / `node:fs/promises`)
+- **Node.js** 18+ (verified on Node v24.12.0)
 - **npm**
 
-### Setup
+### Commands (Verified Against `package.json`)
 
 ```bash
-git clone https://github.com/Itsme2050/The-Last-File.git
-cd The-Last-File
+# 1. Install dependencies
 npm install
-```
 
-### Start the Development Server
+# 2. (Optional) Regenerate WebP and SVG assets in public/assets/ and scripts/svg/
+npm run assets
 
-```bash
+# 3. Start local dev server (Vite middleware + genuine HTTP 404s)
 npm run dev
-```
+# -> http://127.0.0.1:5173
 
-This runs `node server.js` in Vite middleware mode on `http://127.0.0.1:5173` (configurable via `HOST` and `PORT` environment variables).
-
-You can verify HTTP status codes locally while the server is running:
-
-```bash
-curl -i http://127.0.0.1:5173/
-curl -i http://127.0.0.1:5173/index.html
-curl -i http://127.0.0.1:5173/forgotten/room/13
-curl -i http://127.0.0.1:5173/assets/missing.webp
-```
-
----
-
-## Production Build and Preview
-
-### Build
-
-```bash
+# 4. Build for production (outputs dist/ and copies dist/index.html -> dist/404.html)
 npm run build
-```
 
-This runs `vite build` to output `dist/`, then copies `dist/index.html` to `dist/404.html` so static hosts (such as Vercel) serve the experience on unmatched routes.
-
-### Local Production Preview
-
-```bash
+# 5. Preview the production build locally
 npm run preview
-# or:
-npm run serve
+# (or: npm run serve)
+# -> http://127.0.0.1:4173
 ```
 
-Both run `node server.js --production`, serving the compiled `dist/` directory on `http://127.0.0.1:4173` with `Cache-Control: public, max-age=31536000, immutable` for `/assets/*` and genuine HTTP `404` responses for unknown routes and missing files.
+### Environment Variables
+
+No `.env` file or API keys are required. `server.js` optionally reads:
+- `PORT` (defaults to `5173` in dev, `4173` in `--production`)
+- `HOST` (defaults to `127.0.0.1`)
+
+### Vercel Deployment
+
+[`vercel.json`](./vercel.json) specifies `{ "framework": "vite" }`. Vercel runs `npm run build`, publishes `dist/`, and automatically serves `dist/404.html` with HTTP `404` for unmatched routes.
 
 ---
 
-## Vercel Deployment Configuration
+## Engineering Quality
 
-[`vercel.json`](./vercel.json) configures the project with:
-
-```json
-{
-  "framework": "vite"
-}
-```
-
-Paired with the `npm run build` script (`vite build` + copying `dist/index.html` to `dist/404.html`):
-- `/` and `/index.html` resolve to `dist/index.html` with HTTP `200`.
-- Static assets under `/assets/*` and `/favicon.svg` are served from `dist/`.
-- Unmatched routes fall back to `dist/404.html` via Vercel's static `404.html` convention with HTTP `404`.
-
----
-
-## Browser Compatibility and Performance Considerations
-
-- **Browser Support:** Targets `es2020` (configured in `vite.config.js`) and uses standard Web Audio API (`AudioContext` / `webkitAudioContext`), `URL`, and CSS custom properties.
-- **Font Loading:** Self-hosted `.woff2` fonts (`Playfair Display`, `IBM Plex Mono`, `Caveat`) are preloaded in `index.html` with `font-display: swap` to avoid external font CDN requests.
-- **Image Format & Hints:** Room and Polaroid plates are pre-rasterized to `.webp`; the hero `abandoned_room.webp` uses `fetchpriority="high"` while Polaroid images use `loading="lazy"` and `decoding="async"`.
-- **Reduced Motion:** `useReducedMotion` adapts timers and scroll behavior for visitors with `prefers-reduced-motion: reduce`.
-- *Note: No formal Lighthouse or Core Web Vitals measurements have been recorded in this repository.*
+- **Responsive Design:**
+  - `home.css` adapts at `@media (max-width: 640px)` (stacks action buttons, adjusts image focal point, centers footer).
+  - `experience.css` includes breakpoints at `@media (max-width: 1023px)`, `@media (max-width: 380px)`, and short desktop viewports `@media (min-width: 1024px) and (max-height: 700px)`.
+- **Accessibility:**
+  - `:focus-visible` outline (`2px solid var(--crt)`), `.visually-hidden` live status region (`role="status"`, `aria-live="polite"`), semantic `aria-label` / `aria-expanded` / `aria-pressed` attributes, and `prefers-reduced-motion` support across CSS (`global.css`, `home.css`, `experience.css`) and JS (`useReducedMotion.js`).
+- **Asset & Font Optimization:**
+  - Self-hosted `.woff2` fonts preloaded in `index.html` with `font-display: swap`.
+  - Pre-compressed `.webp` plates with `fetchpriority="high"` on the hero room image and `loading="lazy"` on Polaroid images.
+- **Error Handling:**
+  - `server.js` catches malformed `decodeURIComponent` paths, prevents path traversal outside `DIST` (`if (!file.startsWith(DIST)) return false`), handles `HEAD` requests, and catches async handler errors with HTTP `500`.
+  - `soundEffects.js` guards against missing `AudioContext` and catches suspended-context errors before user gesture.
+- **Browser Compatibility:**
+  - Vite targets `es2020`. Core visual and narrative flow works even if Web Audio is unavailable or muted.
 
 ---
 
-## Known Limitations
+## Limitations and Future Roadmap
 
-1. **Dependencies Required for Local Server:** `server.js` imports `vite` when not in `--production` mode, so `npm install` must be run before `npm run dev`.
-2. **Production Preview Requires Prior Build:** Running `npm run preview` before `npm run build` will fail when reading `dist/index.html`.
-3. **Vercel `404.html` Convention:** `vercel.json` does not define custom `routes` or `headers`; it relies on `npm run build` producing `dist/404.html` and Vercel's default static `404.html` handling.
-4. **Unused Alternate Audio Hook:** `src/lib/useAmbientAudio.js` is present in the codebase as an opt-in room-tone hook, while `NotFound.jsx` and `SoundToggle.jsx` use `src/lib/soundEffects.js`.
-5. **No Automated Test Suite:** HTTP status codes and UI transitions currently have no automated test runner in `package.json`.
+### Current Limitations
+- **No Automated Test Suite:** `package.json` has no unit, integration, or end-to-end test scripts.
+- **Unused Hook:** `src/lib/useAmbientAudio.js` is present in `src/lib/` but not wired into any component (`soundEffects.js` is used instead).
+- **No Screenshot Assets Committed:** Visual showcase placeholders await captured screenshots in `docs/screenshots/`.
+- **Missing License Declaration:** `package.json` is marked `"private": true` without a `license` field or `LICENSE` file.
 
----
-
-## Future Improvements
-
-- Add an automated integration test script (e.g., Node `test` runner or Playwright) to verify `200` / `404` HTTP headers and the five-stage UI sequence in CI.
-- Add explicit `headers` (such as `X-Content-Type-Options` and `X-Robots-Tag: noindex` for `/404.html`) in `vercel.json` if stricter edge header parity with `server.js` is desired.
-- Remove or consolidate the unused `src/lib/useAmbientAudio.js` hook if `src/lib/soundEffects.js` remains the sole audio engine.
+### Future Improvements
+- Add an automated HTTP status and end-to-end UI test suite (e.g., Playwright) to verify `200`/`404` responses and phase transitions in CI.
+- Remove or integrate `src/lib/useAmbientAudio.js` to eliminate dead code.
+- Add explicit `LICENSE` metadata if the repository is intended for open-source reuse.
 
 ---
 
-## Credits and License
+## Credits and Licensing
 
 - **Author:** [Itsme2050 (Imtesal Ahmad)](https://github.com/Itsme2050)
-- **Project:** [The Last File](https://github.com/Itsme2050/The-Last-File)
-- **License:** Not specified in [`package.json`](./package.json) (`"private": true`, no `license` field).
+- **Repository:** <https://github.com/Itsme2050/The-Last-File>
+- **License:** No open-source license file is currently present; `package.json` specifies `"private": true`.
