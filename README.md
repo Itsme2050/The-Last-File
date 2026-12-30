@@ -6,11 +6,6 @@ A cinematic abandoned-room `404` experience that turns any missing route into an
 
 ---
 
-<!-- Screenshot placeholder: save a 16:9 desktop capture of /forgotten/room/13 to docs/screenshots/hero-abandoned-room.png -->
-> **Screenshot Pending:** Capture a wide desktop view of `/forgotten/room/13` and save it as `docs/screenshots/hero-abandoned-room.png` to display the hero preview here.
-
----
-
 ## Core Features
 
 ### 1. Cinematic 404 Experience
